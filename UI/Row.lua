@@ -1,25 +1,21 @@
--- Kor'kron Enmity: one row of the list, left to right: your threat on the enemy, its letter in this fight, its health
--- bar with its name inside (a gold outline when it's your target), its cast bar while it casts. The row itself is a protected button (UI/List.lua);
--- everything drawn sits on a plain frame inside it, so it can change in a fight. Forever may hide the numbers (health,
--- threat, casts): the bars and texts take hidden values, and nothing here compares them or does maths on them.
 local _, KE = ...
 
 local Row = {}
 KE.Row = Row
 
 Row.HEIGHT = 18
-Row.THREAT = 40 -- the threat number's width
+Row.THREAT = 40
 Row.LETTER = 16
 Row.HEALTH = 170
 Row.CAST = 130
 Row.GAP = 3
-Row.WIDTH = Row.THREAT + Row.LETTER + Row.HEALTH + 2 * Row.GAP -- the clickable part: threat, letter, health bar
-Row.DIM = 0.35                                -- an enemy near you that isn't in a fight
+Row.WIDTH = Row.THREAT + Row.LETTER + Row.HEALTH + 2 * Row.GAP
+Row.DIM = 0.35
 
 local BAR = "Interface\\TargetingFrame\\UI-StatusBar"
 local WHITE = "Interface\\Buttons\\WHITE8X8"
-local CAST_COLOR = CreateColor(1, 0.7, 0)       -- you can interrupt it
-local LOCKED_COLOR = CreateColor(0.55, 0.55, 0.55) -- you can't
+local CAST_COLOR = CreateColor(1, 0.7, 0)
+local LOCKED_COLOR = CreateColor(0.55, 0.55, 0.55)
 
 local function Bar(parent, width)
     local bar = CreateFrame("StatusBar", nil, parent)
@@ -37,7 +33,6 @@ local function Bar(parent, width)
     return bar
 end
 
--- an outline `size` pixels around a frame, behind it
 local function Outline(parent, around, size, alpha)
     local t = parent:CreateTexture(nil, "BACKGROUND")
     t:SetTexture(WHITE)
@@ -53,8 +48,6 @@ function Row.Build(row)
     c:SetAllPoints()
     row.content = c
 
-    -- two numbers in the same place, one shown: your lead over second place while it's on you, else how close you are
-    -- to pulling it (both can be hidden values, so the choice is the game's SetAlphaFromBoolean, not an if)
     c.lead = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     c.pull = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     for _, fs in ipairs({ c.lead, c.pull }) do
@@ -84,7 +77,7 @@ end
 
 local function ShowThreat(c, unit)
     local tanking, _, scaled = UnitDetailedThreatSituation("player", unit)
-    if not KE.Known(tanking) then -- you're not on its threat list
+    if not KE.Known(tanking) then
         c.lead:SetText("")
         c.pull:SetText("")
         return
@@ -95,8 +88,6 @@ local function ShowThreat(c, unit)
     c.pull:SetAlphaFromBoolean(tanking, 0, 1)
 end
 
--- the cast bar fills from the cast's start to its end (a channel the same way): its ends are the game's times, maybe
--- hidden, and the bar is told the time now
 local function ShowCast(c, unit)
     local _, text, _, startMs, endMs, _, _, locked = UnitCastingInfo(unit)
     if not KE.Known(text) then
@@ -114,7 +105,6 @@ local function ShowCast(c, unit)
     c.cast:Show()
 end
 
--- letter: the enemy's letter in this fight (UI/List.lua), or nil while it hasn't joined the fight
 function Row.Update(row, letter)
     local unit, c = row.unit, row.content
     c:SetAlpha(UnitAffectingCombat(unit) and 1 or Row.DIM)

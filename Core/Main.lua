@@ -1,7 +1,5 @@
--- Kor'kron Enmity: saved settings, startup, /ke.
 local ADDON_NAME, KE = ...
 
--- the list starts unlocked, left of the screen's middle, so a new player places it first
 local DEFAULTS = {
     locked = false,
     range = true,
@@ -58,8 +56,6 @@ local COMMANDS = {
     errors = ShowErrors,
 }
 
--- Kor'kron Hub's window (it loads first: ## OptionalDeps) gets the list's two buttons; the name, icon and what it does
--- go too, for a Hub too old to have Enmity in its catalog
 if KorkronHub then
     KorkronHub.Register(ADDON_NAME, {
         name = "Enmity", icon = "Interface\\Icons\\Ability_Warrior_Sunder",

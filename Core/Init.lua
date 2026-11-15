@@ -1,4 +1,3 @@
--- Kor'kron Enmity: namespace, chat output, error capture, game events, hidden values.
 local ADDON_NAME, KE = ...
 
 KorkronEnmity = KE
@@ -10,14 +9,10 @@ function KE:Print(text)
     DEFAULT_CHAT_FRAME:AddMessage(CHAT_TAG .. text)
 end
 
--- Forever hides some values from addons in a fight ("secret" values): comparing one or doing maths on it throws, but
--- the game's bars and texts take them. Known(v): the game gave a value, hidden or not, rather than nothing. The secret
--- check comes first: even `v ~= nil` is a comparison.
 function KE.Known(v)
     return issecretvalue(v) or v ~= nil
 end
 
--- your pet and your group's players and pets
 function KE.GroupUnits()
     local out = { "pet" }
     local prefix, n = "party", GetNumSubgroupMembers()
@@ -29,9 +24,6 @@ function KE.GroupUnits()
     return out
 end
 
--- errors ------------------------------------------------------------------------
--- WoW hides addon errors by default, so a failure would silently stop a feature. Everything event-, click-, update-
--- and command-driven runs through Safe: errors are kept for /ke errors and announced once in chat.
 KE.errors = {}
 
 local function RecordError(err)
@@ -65,8 +57,6 @@ function KE.Safe(fn, ...)
     end
     return result
 end
-
--- game events --------------------------------------------------------------------
 
 local eventFrame = CreateFrame("Frame")
 local eventHandlers = {}

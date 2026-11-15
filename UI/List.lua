@@ -1,22 +1,11 @@
--- Kor'kron Enmity: the list. One protected row per nameplate unit (nameplate1 to nameplate40), so a left click targets
--- that enemy and mouseover macros see it. The game's rules: addon code can't show, hide or move protected frames in a
--- fight, so the game's own restricted code does it (LAYOUT, run by the game's unit watch when a row's nameplate unit
--- comes or goes). That code can't tell whether an enemy is fighting you, so every enemy with a nameplate gets a row, and
--- UI/Row.lua dims the ones that aren't in a fight; the nameplate distance (Core/Range.lua) limits how far that goes.
 local _, KE = ...
 
 local List = {}
 KE.List = List
 
-List.ROWS = 40 -- the game's nameplate units
+List.ROWS = 40
 List.MOVER_ROWS = 5
 
--- In the game's restricted code, on a row, when the game's unit watch says its nameplate unit came or went (in a fight
--- too). Forever won't take nameplate units in macro conditions (/ke check, 2026-11-14: "exists no" for a unit that
--- exists), so a state driver can't switch rows; the unit watch only asks whether the unit exists, and whether it's a
--- living enemy is asked here. A row turning on gets the next number; the rows stack upward in that order, the first
--- enemy at the bottom, and a row turning off leaves no gap. Only what that code has: frame handles, their attributes,
--- PlayerCanAttack, UnitIsDead.
 local LAYOUT = [[
     local header = self:GetFrameRef("header")
     local unit = self:GetAttribute("unit")
@@ -54,7 +43,6 @@ local function SavePosition()
     KorkronEnmityDB.point = { point, relPoint, x, y }
 end
 
--- the box shown while the list is unlocked: drag it to move the list (its bottom row's place), then Lock
 local function BuildMover()
     mover = CreateFrame("Frame", nil, header)
     mover:SetPoint("BOTTOMLEFT")
@@ -111,13 +99,11 @@ function List.Build()
         header:SetFrameRef("row" .. i, row)
         rows[i] = row
     end
-    -- only once every row exists: a watch runs LAYOUT at once, and LAYOUT looks at all of them
     for _, row in ipairs(rows) do RegisterUnitWatch(row, true) end
     BuildMover()
     List.ApplyLock()
 end
 
--- locked: the list shows only in a fight; unlocked: always, with the box to drag. Neither can change in a fight.
 function List.ApplyLock()
     if KorkronEnmityDB.locked then
         mover:Hide()
@@ -140,9 +126,6 @@ function List.SetLocked(locked)
         or "unlocked: drag the box to move the list, then click Lock.")
 end
 
--- the rows' numbers and letters (Core/Letters.lua), 20 times a second while the list is on screen. A row's letter is
--- kept by its place number from LAYOUT, new each time a row turns on, so a nameplate the game hands to another enemy
--- brings a new letter.
 local updater = CreateFrame("Frame")
 local elapsed = 0
 updater:SetScript("OnUpdate", function(_, dt)

@@ -1,7 +1,3 @@
--- Kor'kron Enmity: /ke probe (the owner's check, not in the help). Run in a fight: for every enemy with a nameplate it
--- records which values the game hides there ("hidden") and the readable ones, with your group's threat on it, so the
--- lead number's meaning can be checked (is 200 "twice second place"?). Kept in KorkronEnmityDB.probes (the last 10),
--- saved at logout or /reload. Nothing is sent anywhere.
 local _, KE = ...
 
 local Probe = {}
@@ -18,7 +14,6 @@ local function Enemy(unit)
     local tanking, status, scaled, raw, threat = UnitDetailedThreatSituation("player", unit)
     local _, castText, _, castStart, castEnd = UnitCastingInfo(unit)
     local e = {
-        -- the enemy's ID: the only thing two players' games share about it, if the game lets addons read it there
         guid = Describe(UnitGUID(unit)),
         inCombat = Describe(UnitAffectingCombat(unit)), name = Describe((UnitName(unit))),
         health = Describe(UnitHealth(unit)), healthMax = Describe(UnitHealthMax(unit)),
@@ -28,17 +23,13 @@ local function Enemy(unit)
         cast = Describe(castText), castStart = Describe(castStart), castEnd = Describe(castEnd),
         others = {},
     }
-    for _, g in ipairs(KE.GroupUnits()) do -- whoever else can be second on its threat list
+    for _, g in ipairs(KE.GroupUnits()) do
         local _, _, _, _, theirs = UnitDetailedThreatSituation(g, unit)
         if KE.Known(theirs) then e.others[g] = Describe(theirs) end
     end
     return e
 end
 
--- /ke check (the owner's, not in the help): where the chain from an enemy's nameplate to its row stops, out of a fight
--- near an enemy. For each nameplate: what the game's unit watch set on its row, is the row shown and its place; if the
--- first enemy's row isn't shown, the layout is run by hand for it. Printed, and kept in KorkronEnmityDB.check for after
--- a /reload.
 function Probe.Check()
     if InCombatLockdown() then return KE:Print("check: out of a fight, please.") end
     local header, lines = KE.List.header, {}

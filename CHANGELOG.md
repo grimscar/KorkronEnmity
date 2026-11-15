@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- Tidier code inside; nothing changes in game.
+
 ## 0.1.0
 
 - **First version.** An enmity list for fights: every enemy within 20 yards gets a row with your threat on it (your lead

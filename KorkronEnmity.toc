@@ -2,7 +2,7 @@
 ## Title: |cffc41f3bKor'kron|r Enmity
 ## Notes: An enmity list for fights: every enemy near you with its health, its cast and your threat on it. Click a row to target that enemy. Type /ke.
 ## Author: Grimscar
-## Version: 0.1.0
+## Version: 0.1.1
 ## SavedVariables: KorkronEnmityDB
 ## OptionalDeps: KorkronHub
 ## IconTexture: Interface\Icons\Ability_Warrior_Sunder
