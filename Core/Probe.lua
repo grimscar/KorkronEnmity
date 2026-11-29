@@ -30,6 +30,12 @@ local function Enemy(unit)
     return e
 end
 
+local function TargetOf(unit)
+    local aim = unit .. "target"
+    if not UnitExists(aim) then return "none" end
+    return UnitCanAssist("player", aim) and "on your side" or "not on your side"
+end
+
 function Probe.Check()
     if InCombatLockdown() then return KE:Print("check: out of a fight, please.") end
     local header, lines = KE.List.header, {}
@@ -44,10 +50,10 @@ function Probe.Check()
     for i = 1, KE.List.ROWS do
         local unit, row = "nameplate" .. i, KE.List.rows[i]
         if UnitExists(unit) then
-            Say(("%s: attackable %s, dead %s; watch %s; row %s, order %s"):format(unit,
-                tostring(UnitCanAttack("player", unit)), tostring(UnitIsDead(unit)),
-                tostring(row:GetAttribute("state-unitexists")), row:IsShown() and "shown" or "hidden",
-                tostring(row:GetAttribute("order"))))
+            Say(("%s: attackable %s, dead %s, target %s; watch %s, target watch %s; row %s, order %s"):format(unit,
+                tostring(UnitCanAttack("player", unit)), tostring(UnitIsDead(unit)), TargetOf(unit),
+                tostring(row:GetAttribute("state-unitexists")), tostring(row.aim:GetAttribute("state-unitexists")),
+                row:IsShown() and "shown" or "hidden", tostring(row:GetAttribute("order"))))
             if UnitCanAttack("player", unit) then
                 enemies = enemies + 1
                 if enemies == 1 and not row:IsShown() then

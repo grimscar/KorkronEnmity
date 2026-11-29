@@ -1,26 +1,34 @@
 # Kor'kron Enmity
 
 An enmity list for WoW: Forever, in the spirit of Final Fantasy XIV's: while you're in a fight, every enemy near you
-gets a row, and the list grows upward as more join.
+that's fighting you or your group gets a row, and the list grows upward as more join, the first at the bottom.
 
 Each row, left to right:
 
 - **Your threat on that enemy.** While it's attacking you, how far ahead of second place you are: 200% means you have
   twice the threat of whoever is next, so a number falling toward 100% means someone is catching up. While it's
   attacking someone else, how close you are to pulling it: at 100% it turns on you.
-- **Its letter**, A to Z in the order enemies join the fight, so your group can call targets ("kill C"). A letter stays
-  with its enemy for the whole fight and isn't given out again: if B dies you see A and C, and the next one to join is
-  D. Your next fight starts again at A. **In a group, the leader's letters count for everyone** who has Kor'kron
-  Enmity: an enemy only you can see is passed to the leader's, which gives it the next letter. The group's next fight,
-  once everyone is out of combat, starts again at A.
+- **Its letter**, A to Z in the order enemies join the fight, so your group can call targets ("kill C"). The list is in
+  the same order, so it reads A, B, C… from the bottom up. A letter stays with its enemy for the whole fight and isn't
+  given out again: if B dies you see A and C, and the next one to join is D. Your next fight starts again at A. **In a
+  group, the leader's letters count for everyone** who has Kor'kron Enmity: an enemy only you can see is passed to the
+  leader's, which gives it the next letter. The group's next fight, once everyone is out of combat, starts again at A.
+  (On the other players' lists, enemies that joined at the same moment can sit in a slightly different order.)
 - **Its health bar**, with its name inside. A gold outline marks the one you're targeting.
 - **Its cast bar**, to the right, while it casts: orange if you can interrupt it, grey if you can't.
 
-Enemies near you that aren't in the fight show dimmed.
+Enemies near you that aren't fighting you or your group don't get a row. One joins the list, on top with the next
+letter, the moment it turns on someone on your side. A listed enemy that drops out of the fight (running home, say)
+shows dimmed.
 
 ## Using it
 
 - **Left-click a row** to target that enemy.
+- **Tab through the list:** in the game's Key Bindings, under AddOns, Kor'kron Enmity, put **Target the next enemy in
+  the list** on Tab (or any key you like). Each press targets the next enemy up the list, A, B, C…, and from the top it
+  goes back to A; a new fight starts again at A. After you click a row, the key carries on from that row; if you pick a
+  target another way (clicking the enemy itself), it carries on from the last row it picked. With no list on screen
+  (out of a fight, or nobody near), the key does the game's usual Tab.
 - **Mouseover macros work on the rows**, so you can mark enemies from the list, for example with a macro like
   `/tm [@mouseover] 8` (skull) on a key while you point at a row.
 - When you first log in, a box shows where the list sits: **drag it** where you want the list (it grows up from the

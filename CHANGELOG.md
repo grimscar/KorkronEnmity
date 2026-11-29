@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0
+
+- **The list now reads in letter order: A at the bottom, B above it, and so on.** Enemies join it in the order they turn
+  on you or your group, and their letters follow that order. Before, an enemy standing nearby kept the spot it got when
+  its nameplate first showed, so the letters could read A, C, B.
+- **Enemies that aren't fighting you or your group no longer get a row** (they used to show dimmed). One joins the list,
+  on top with the next letter, the moment it turns on someone on your side.
+- **New key binding: Target the next enemy in the list.** Put it on Tab in the game's Key Bindings (AddOns, Kor'kron
+  Enmity): each press targets the next enemy up the list, and from the top it goes back to A. After clicking a row, it
+  carries on from that row. With no list on screen, the key does the game's usual Tab.
+
 ## 0.1.1
 
 - Tidier code inside; nothing changes in game.

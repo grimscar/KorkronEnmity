@@ -88,7 +88,7 @@ function Letters.Give(rows)
     local new, letters, seen = {}, {}, {}
     for _, row in ipairs(rows) do
         local order = row:GetAttribute("order")
-        if row:IsShown() and order and not own[order] and UnitAffectingCombat(row.unit) then new[#new + 1] = row end
+        if row:IsShown() and order and not own[order] then new[#new + 1] = row end
     end
     table.sort(new, function(a, b) return a:GetAttribute("order") < b:GetAttribute("order") end)
     for _, row in ipairs(new) do
@@ -105,7 +105,7 @@ function Letters.Give(rows)
     if #letters > 0 then Send("L^" .. fight, letters) end
     if IsInGroup() and not Leading() then
         for _, row in ipairs(rows) do
-            local guid = row:IsShown() and UnitAffectingCombat(row.unit) and Guid(row.unit)
+            local guid = row:IsShown() and Guid(row.unit)
             if guid and not byGuid[guid] and not reported[guid] then
                 reported[guid] = true
                 seen[#seen + 1] = guid

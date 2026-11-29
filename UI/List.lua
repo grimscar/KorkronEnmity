@@ -6,19 +6,20 @@ KE.List = List
 List.ROWS = 40
 List.MOVER_ROWS = 5
 
+BINDING_HEADER_KORKRONENMITY = "Kor'kron Enmity"
+_G["BINDING_NAME_CLICK KorkronEnmityNext:LeftButton"] = "Target the next enemy in the list"
+
 local LAYOUT = [[
-    local header = self:GetFrameRef("header")
-    local unit = self:GetAttribute("unit")
-    if newstate and PlayerCanAttack(unit) and not UnitIsDead(unit) then
-        local n = (header:GetAttribute("count") or 0) + 1
-        header:SetAttribute("count", n)
-        self:SetAttribute("order", n)
-    else
-        self:SetAttribute("order", nil)
-        self:Hide()
+    for k = 1, rows do
+        local r = header:GetFrameRef("row" .. k)
+        local aim = r:GetAttribute("unit") .. "target"
+        if r:GetAttribute("enemy") and not r:GetAttribute("order") and UnitExists(aim) and PlayerCanAssist(aim) then
+            local n = (header:GetAttribute("count") or 0) + 1
+            header:SetAttribute("count", n)
+            r:SetAttribute("order", n)
+        end
     end
-    local step, rows = header:GetAttribute("step"), header:GetAttribute("rows")
-    local last, shown = 0, 0
+    local step, last, shown = header:GetAttribute("step"), 0, 0
     while true do
         local pick, pickOrder
         for k = 1, rows do
@@ -32,6 +33,50 @@ local LAYOUT = [[
         r:Show()
         shown, last = shown + 1, pickOrder
     end
+]]
+
+local ROW_CHANGED = [[
+    local header, unit = self:GetFrameRef("header"), self:GetAttribute("unit")
+    local rows = header:GetAttribute("rows")
+    self:SetAttribute("enemy", newstate and PlayerCanAttack(unit) and not UnitIsDead(unit) or nil)
+    self:SetAttribute("order", nil)
+    self:Hide()
+]] .. LAYOUT
+
+local AIM_CHANGED = [[
+    if not newstate then return end
+    local header = self:GetFrameRef("header")
+    local rows = header:GetAttribute("rows")
+]] .. LAYOUT
+
+local NEXT = [[
+    local header = self:GetFrameRef("header")
+    local rows = header:GetAttribute("rows")
+]] .. LAYOUT .. [[
+    local pick, first
+    if header:IsVisible() then
+        for k = 1, rows do
+            local r = header:GetFrameRef("row" .. k)
+            local order = r:GetAttribute("order")
+            if order and not UnitIsDead(r:GetAttribute("unit")) then
+                if order > (current or 0) and (not pick or order < pick:GetAttribute("order")) then pick = r end
+                if not first or order < first:GetAttribute("order") then first = r end
+            end
+        end
+    end
+    pick = pick or first
+    if pick then
+        current = pick:GetAttribute("order")
+        self:SetAttribute("type", "target")
+        self:SetAttribute("unit", pick:GetAttribute("unit"))
+    else
+        self:SetAttribute("type", "macro")
+        self:SetAttribute("unit", nil)
+    end
+]]
+
+local CLICKED = [[
+    if button == "LeftButton" then current = self:GetAttribute("order") or current end
 ]]
 
 local header, mover
@@ -74,8 +119,18 @@ local function BuildMover()
     end)
 end
 
+local function BuildKey()
+    local key = CreateFrame("Button", "KorkronEnmityNext", nil, "SecureActionButtonTemplate")
+    key:RegisterForClicks("AnyDown")
+    key:SetAttribute("useOnKeyDown", true)
+    key:SetAttribute("macrotext", "/targetenemy")
+    key:SetFrameRef("header", header)
+    SecureHandlerWrapScript(key, "OnClick", header, NEXT)
+    for _, row in ipairs(rows) do SecureHandlerWrapScript(row, "OnClick", header, CLICKED) end
+end
+
 function List.Build()
-    header = CreateFrame("Frame", "KorkronEnmityList", UIParent, "SecureHandlerBaseTemplate")
+    header = CreateFrame("Frame", "KorkronEnmityList", UIParent, "SecureHandlerStateTemplate")
     List.header = header
     header:SetSize(KE.Row.WIDTH, KE.Row.HEIGHT)
     local p = KorkronEnmityDB.point
@@ -95,11 +150,21 @@ function List.Build()
         row:Hide()
         KE.Row.Build(row)
         row:SetFrameRef("header", header)
-        row:SetAttribute("_onstate-unitexists", LAYOUT)
+        row:SetAttribute("_onstate-unitexists", ROW_CHANGED)
+        row.aim = CreateFrame("Frame", nil, header, "SecureHandlerStateTemplate")
+        row.aim:SetAttribute("unit", row.unit .. "target")
+        row.aim:SetFrameRef("header", header)
+        row.aim:SetAttribute("_onstate-unitexists", AIM_CHANGED)
         header:SetFrameRef("row" .. i, row)
         rows[i] = row
     end
-    for _, row in ipairs(rows) do RegisterUnitWatch(row, true) end
+    BuildKey()
+    header:SetAttribute("_onstate-fight", "current = nil")
+    RegisterStateDriver(header, "fight", "[combat] 1; 0")
+    for _, row in ipairs(rows) do
+        RegisterUnitWatch(row, true)
+        RegisterUnitWatch(row.aim, true)
+    end
     BuildMover()
     List.ApplyLock()
 end
