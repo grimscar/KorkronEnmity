@@ -124,7 +124,7 @@ local function BuildKey()
     key:RegisterForClicks("AnyDown")
     key:SetAttribute("useOnKeyDown", true)
     key:SetAttribute("macrotext", "/targetenemy")
-    key:SetFrameRef("header", header)
+    SecureHandlerSetFrameRef(key, "header", header)
     SecureHandlerWrapScript(key, "OnClick", header, NEXT)
     for _, row in ipairs(rows) do SecureHandlerWrapScript(row, "OnClick", header, CLICKED) end
 end

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- **Fixed: the list never showed in 0.2.0.** It stopped partway through setting itself up as the game loaded it, so no
+  rows appeared in fights, the box to move it didn't show and the Target the next enemy key did nothing.
+
 ## 0.2.0
 
 - **The list now reads in letter order: A at the bottom, B above it, and so on.** Enemies join it in the order they turn
