@@ -24,11 +24,13 @@ shows dimmed.
 ## Using it
 
 - **Left-click a row** to target that enemy.
-- **Tab through the list:** in the game's Key Bindings, under AddOns, Kor'kron Enmity, put **Target the next enemy in
-  the list** on Tab (or any key you like). Each press targets the next enemy up the list, A, B, C…, and from the top it
-  goes back to A; a new fight starts again at A. After you click a row, the key carries on from that row; if you pick a
-  target another way (clicking the enemy itself), it carries on from the last row it picked. With no list on screen
-  (out of a fight, or nobody near), the key does the game's usual Tab.
+- **Tab through the list:** each press of Tab targets the next enemy up the list, A, B, C…, and from the top it goes
+  back to A; a new fight starts again at A. After you click a row, Tab carries on from that row; if you pick a target
+  another way (clicking the enemy itself), it carries on from the last row it picked. With no list on screen (out of a
+  fight, or nobody near), Tab targets as the game's usually does. This needs no setup: while Tab has the game's Target
+  Nearest Enemy, Kor'kron Enmity puts **Target the next enemy in the list** on it for you, without changing your key
+  bindings. To use another key instead, put Target the next enemy in the list on it in the game's Key Bindings (under
+  AddOns, Kor'kron Enmity), and Tab goes back to the game's.
 - **Mouseover macros work on the rows**, so you can mark enemies from the list, for example with a macro like
   `/tm [@mouseover] 8` (skull) on a key while you point at a row.
 - When you first log in, a box shows where the list sits: **drag it** where you want the list (it grows up from the

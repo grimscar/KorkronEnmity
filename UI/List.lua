@@ -6,8 +6,11 @@ KE.List = List
 List.ROWS = 40
 List.MOVER_ROWS = 5
 
+local KEY_NAME = "KorkronEnmityNext"
+local KEY_ACTION = "CLICK " .. KEY_NAME .. ":LeftButton"
+
 BINDING_HEADER_KORKRONENMITY = "Kor'kron Enmity"
-_G["BINDING_NAME_CLICK KorkronEnmityNext:LeftButton"] = "Target the next enemy in the list"
+_G["BINDING_NAME_" .. KEY_ACTION] = "Target the next enemy in the list"
 
 local LAYOUT = [[
     for k = 1, rows do
@@ -79,7 +82,7 @@ local CLICKED = [[
     if button == "LeftButton" then current = self:GetAttribute("order") or current end
 ]]
 
-local header, mover
+local header, mover, key
 local rows = {}
 List.rows = rows
 
@@ -119,14 +122,30 @@ local function BuildMover()
     end)
 end
 
+local tabHeld = false
+
+local function HoldTab()
+    local hold = GetBindingAction("TAB") == "TARGETNEARESTENEMY" and not GetBindingKey(KEY_ACTION)
+    if hold == tabHeld or InCombatLockdown() then return end
+    tabHeld = hold
+    if hold then
+        SetOverrideBindingClick(key, false, "TAB", KEY_NAME, "LeftButton")
+    else
+        ClearOverrideBindings(key)
+    end
+end
+
 local function BuildKey()
-    local key = CreateFrame("Button", "KorkronEnmityNext", nil, "SecureActionButtonTemplate")
+    key = CreateFrame("Button", KEY_NAME, nil, "SecureActionButtonTemplate")
     key:RegisterForClicks("AnyDown")
     key:SetAttribute("useOnKeyDown", true)
     key:SetAttribute("macrotext", "/targetenemy")
     SecureHandlerSetFrameRef(key, "header", header)
     SecureHandlerWrapScript(key, "OnClick", header, NEXT)
     for _, row in ipairs(rows) do SecureHandlerWrapScript(row, "OnClick", header, CLICKED) end
+    for _, event in ipairs({ "PLAYER_LOGIN", "UPDATE_BINDINGS", "PLAYER_REGEN_ENABLED" }) do
+        KE:RegisterEvent(event, HoldTab)
+    end
 end
 
 function List.Build()

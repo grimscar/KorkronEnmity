@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2
+
+- **Tab steps through the list with no setup.** While Tab has the game's Target Nearest Enemy, Kor'kron Enmity puts
+  Target the next enemy in the list on it for you. Your own key bindings stay as they are, and Tab is the game's again
+  if you turn the addon off. Out of a fight, Tab targets as it always did. To use another key instead, put Target the
+  next enemy in the list on it in Key Bindings (AddOns, Kor'kron Enmity), and Tab goes back to the game's.
+
 ## 0.2.1
 
 - **Fixed: the list never showed in 0.2.0.** It stopped partway through setting itself up as the game loaded it, so no
